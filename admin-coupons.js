@@ -16,6 +16,21 @@
     m.textContent = t || '';
     m.style.color = ok === true ? '#059669' : ok === false ? '#DC2626' : 'var(--text3)';
   }
+  function who() {
+    var email = (typeof _adminEmail !== 'undefined' && _adminEmail) || '?', role = '?';
+    try {
+      var a = (SB_HEADERS.Authorization || '').replace('Bearer ', '');
+      var p = JSON.parse(atob(a.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      role = p.role || '?'; email = p.email || email;
+    } catch (e) {}
+    return { email: email, role: role };
+  }
+  function permErr(status) {
+    if (status !== 401 && status !== 403) return 'Error ' + status;
+    var w = who();
+    return 'Permission blocked (' + status + ') — logged in: ' + w.email + ' (role: ' + w.role + '). ' +
+      'Supabase policy లో ఈ email ని admin గా పెట్టాలి → anil_edutech_fix_admin_email.sql లో ఈ email వేసి run చేయండి.';
+  }
   function status(c) {
     if (c.active === false) return ['Off', '#6B7280'];
     if (c.expires_at && new Date(c.expires_at) < new Date()) return ['Expired', '#DC2626'];
@@ -27,7 +42,7 @@
     el.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text3)">⏳ Loading...</div>';
     try {
       var r = await fetch(SB_URL + '/rest/v1/ae_coupons?select=*&order=code.asc', { headers: await hdr() });
-      if (!r.ok) throw new Error(r.status);
+      if (!r.ok) throw new Error(permErr(r.status));
       LIST = await r.json();
       render();
     } catch (e) {
@@ -93,7 +108,7 @@
       else r = await fetch(SB_URL + '/rest/v1/ae_coupons', { method: 'POST', headers: await hdr({ Prefer: 'return=minimal' }), body: JSON.stringify(body) });
       if (!r.ok) {
         var t = ''; try { t = await r.text(); } catch (e) {}
-        throw new Error(r.status === 409 || /duplicate|unique/i.test(t) ? 'ఈ code ఇప్పటికే ఉంది' : 'Error ' + r.status);
+        throw new Error(r.status === 409 || /duplicate|unique/i.test(t) ? 'ఈ code ఇప్పటికే ఉంది' : permErr(r.status));
       }
       toast('✅ Coupon saved', 'success');
       reset(); await load();
@@ -105,7 +120,7 @@
     var nv = c.active === false;
     try {
       var r = await fetch(SB_URL + '/rest/v1/ae_coupons?code=eq.' + encodeURIComponent(c.code), { method: 'PATCH', headers: await hdr({ Prefer: 'return=minimal' }), body: JSON.stringify({ active: nv }) });
-      if (!r.ok) throw new Error(r.status);
+      if (!r.ok) throw new Error(permErr(r.status));
       c.active = nv; render(); toast(nv ? 'Coupon ON' : 'Coupon OFF', 'success');
     } catch (e) { toast('Update కాలేదు (' + e.message + ')', 'error'); }
   }
@@ -114,7 +129,7 @@
     var c = LIST[i]; if (!c || !confirm('Coupon ' + c.code + ' delete చేయాలా?')) return;
     try {
       var r = await fetch(SB_URL + '/rest/v1/ae_coupons?code=eq.' + encodeURIComponent(c.code), { method: 'DELETE', headers: await hdr({ Prefer: 'return=minimal' }) });
-      if (!r.ok) throw new Error(r.status);
+      if (!r.ok) throw new Error(permErr(r.status));
       LIST.splice(i, 1); if (EDIT === c.code) reset(); render(); toast('🗑 Deleted', 'success');
     } catch (e) { toast('Delete కాలేదు (' + e.message + ')', 'error'); }
   }
