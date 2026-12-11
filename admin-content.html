@@ -1,5 +1,11 @@
   <!-- ADMIN -->
   <div id="page-admin" class="page">
+    <style>
+      /* Small screens: tabs anni kanipinchela wrap */
+      @media (max-width:900px) {
+        #page-admin #admin-tabs-bar { flex-wrap: wrap !important; overflow: visible !important; position: static !important; width: auto !important; }
+      }
+    </style>
     <div class="admin-layout">
 
       <!-- TOP HEADER -->
@@ -25,11 +31,11 @@
       <div class="admin-tabs" id="admin-tabs-bar">
         <div class="admin-tab-group">Content</div>
         <button class="admin-tab active" onclick="switchAdminTab('exams',this)">📂 Exams</button>
+        <button class="admin-tab" onclick="switchAdminTab('books',this);loadAdminBooks()">📚 Affiliate Books</button>
         <button class="admin-tab" onclick="switchAdminTab('questions',this)">📝 Questions</button>
         <button class="admin-tab" onclick="switchAdminTab('pdfitems',this)">📁 PDFs/Images</button>
         <button class="admin-tab" onclick="switchAdminTab('videos',this)">🎥 Videos</button>
         <button class="admin-tab" onclick="switchAdminTab('ebooks',this);renderEbookAdminList()">📖 eBooks</button>
-        <button class="admin-tab" onclick="switchAdminTab('books',this);loadAdminBooks()">📚 Books</button>
         <button class="admin-tab" onclick="switchAdminTab('carousel',this);loadCarouselAdmin()">🎠 Carousel</button>
         <button class="admin-tab" onclick="switchAdminTab('categories',this);loadCategoryOrderAdmin()">🗂️ Category Order</button>
         <button class="admin-tab" onclick="switchAdminTab('dailymock',this)">📅 Daily Mock</button>
