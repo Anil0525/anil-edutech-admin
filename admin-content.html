@@ -1,26 +1,5 @@
   <!-- ADMIN -->
   <div id="page-admin" class="page">
-    <style>
-      /* Small screens: tabs anni kanipinchela wrap */
-      @media (max-width:900px) {
-        #page-admin #admin-tabs-bar { flex-wrap: wrap !important; overflow: visible !important; position: static !important; width: auto !important; }
-      }
-    </style>
-    <style>
-      /* 2026 redesign: indigo ink + marigold, flat and fast */
-      #page-admin .admin-page-header{background:#172554!important;box-shadow:none!important;border-bottom:4px solid #F59E0B!important}
-      #page-admin *{backdrop-filter:none!important}
-      #page-admin .admin-card,#page-admin .admin-panel.active{animation:none!important;transition:none!important}
-      #page-admin .admin-card{border-radius:12px!important;box-shadow:none!important}
-      #page-admin .admin-card::before{display:none!important}
-      #page-admin #admin-tabs-bar .admin-tab{border-radius:8px!important}
-      #page-admin #admin-tabs-bar .admin-tab.active{background:#172554!important;color:#fff!important;box-shadow:inset 4px 0 0 #F59E0B!important}
-      #page-admin #adm-find{width:100%;min-width:160px;padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:13px;flex-shrink:0}
-      #page-admin .adm-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-      #page-admin .adm-quick button{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-      #page-admin .adm-quick button:hover{border-color:#F59E0B}
-      #page-admin .adm-quick button:focus-visible,#page-admin #adm-find:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
-    </style>
     <div class="admin-layout">
 
       <!-- TOP HEADER -->
@@ -44,16 +23,13 @@
 
       <!-- TOP NAVBAR TABS -->
       <div class="admin-tabs" id="admin-tabs-bar">
-        <input id="adm-find" type="search" placeholder="Menu search... (Enter)" aria-label="Menu search"
-          oninput="var q=this.value.trim().toLowerCase();this.parentNode.querySelectorAll('.admin-tab').forEach(function(b){b.style.display=b.textContent.toLowerCase().indexOf(q)<0?'none':''})"
-          onkeydown="if(event.key==='Enter'){var b=[].find.call(this.parentNode.querySelectorAll('.admin-tab'),function(x){return x.style.display!=='none'});if(b)b.click()}">
         <div class="admin-tab-group">Content</div>
         <button class="admin-tab active" onclick="switchAdminTab('exams',this)">📂 Exams</button>
-        <button class="admin-tab" onclick="switchAdminTab('books',this);loadAdminBooks()">📚 Affiliate Books</button>
         <button class="admin-tab" onclick="switchAdminTab('questions',this)">📝 Questions</button>
         <button class="admin-tab" onclick="switchAdminTab('pdfitems',this)">📁 PDFs/Images</button>
         <button class="admin-tab" onclick="switchAdminTab('videos',this)">🎥 Videos</button>
         <button class="admin-tab" onclick="switchAdminTab('ebooks',this);renderEbookAdminList()">📖 eBooks</button>
+        <button class="admin-tab" onclick="switchAdminTab('books',this);loadAdminBooks()">📚 Books</button>
         <button class="admin-tab" onclick="switchAdminTab('carousel',this);loadCarouselAdmin()">🎠 Carousel</button>
         <button class="admin-tab" onclick="switchAdminTab('categories',this);loadCategoryOrderAdmin()">🗂️ Category Order</button>
         <button class="admin-tab" onclick="switchAdminTab('dailymock',this)">📅 Daily Mock</button>
@@ -62,6 +38,7 @@
         <div class="admin-tab-group">Users &amp; Revenue</div>
         <button class="admin-tab" onclick="switchAdminTab('subscribers',this)">👥 Subscribers</button>
         <button class="admin-tab" onclick="switchAdminTab('payments',this)">💳 Payments</button>
+        <button class="admin-tab" onclick="switchAdminTab('coupons',this);if(window._cpaLoad){_cpaLoad()}else{var s=document.createElement('script');s.src='admin-coupons.js?v=1';s.onload=function(){_cpaLoad()};s.onerror=function(){toast('admin-coupons.js load కాలేదు — file upload చేశారా?','error')};document.head.appendChild(s)}">🎟 Coupons</button>
         <button class="admin-tab" onclick="switchAdminTab('contests',this);_populateContestExamSelect();loadAdminContests()">🏆 Contests</button>
         <button class="admin-tab" onclick="switchAdminTab('retention',this)">📉 Retention</button>
         <button class="admin-tab" onclick="switchAdminTab('analytics',this)">📊 Analytics</button>
@@ -78,8 +55,6 @@
 
         <!-- Content -->
         <div class="admin-content-wrap">
-          <div class="adm-quick"><button type="button" onclick="document.querySelector('#admin-tabs-bar [onclick*=&quot;\'books\'&quot;]').click()">➕ Book add</button><button type="button" onclick="document.querySelector('#admin-tabs-bar [onclick*=&quot;\'questions\'&quot;]').click()">📝 Questions</button><button type="button" onclick="document.querySelector('#admin-tabs-bar [onclick*=&quot;\'bulkimport\'&quot;]').click()">📥 Bulk import</button><button type="button" onclick="document.querySelector('#admin-tabs-bar [onclick*=&quot;\'notifications\'&quot;]').click()">🔔 Notification</button><button type="button" onclick="document.querySelector('#admin-tabs-bar [onclick*=&quot;\'payments\'&quot;]').click()">💳 Payments</button><button type="button" onclick="var r=document.documentElement;r.setAttribute('data-theme',r.getAttribute('data-theme')==='dark'?'light':'dark')">🌓 Dark / Light</button><button type="button" onclick="var o=document.getElementById('adm-stats');o.textContent='⏳ Loading...';Promise.all([['👥 Users','ae_subscribers?select=gmail'],['⭐ Premium','ae_subscribers?select=gmail&is_premium=eq.true'],['📂 Exams','ae_exams?select=id'],['📝 Questions','ae_questions?select=id'],['📚 Books','ae_books?select=id']].map(function(t){return fetch(SB_URL+'/rest/v1/'+t[1],{method:'HEAD',headers:Object.assign({},SB_HEADERS,{Prefer:'count=exact'})}).then(function(r){var c=(r.headers.get('content-range')||'').split('/')[1];return t[0]+': '+(r.ok&&c?c:'–')}).catch(function(){return t[0]+': –'})})).then(function(x){o.textContent=x.join('   |   ')})">📊 Live counts</button><button type="button" onclick="fetch(SB_URL+'/rest/v1/ae_books?select=*&order=clicks.desc.nullslast&limit=1000',{headers:SB_HEADERS}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!d.length){alert('Books levu');return}var k=Object.keys(d[0]);var csv=[k].concat(d.map(function(b){return k.map(function(c){return b[c]})})).map(function(r){return r.map(function(v){v=String(v==null?'':v);if(/^[=+@-]/.test(v))v=String.fromCharCode(39)+v;return JSON.stringify(v).replace(/\\&quot;/g,'&quot;&quot;')}).join(',')}).join(String.fromCharCode(10));var l=document.createElement('a');l.href=window.URL.createObjectURL(new Blob([String.fromCharCode(65279)+csv],{type:'text/csv'}));l.download='books-report.csv';l.click()}).catch(function(){alert('Export fail ayyindi. Login check chey.')})">📤 Books report (CSV)</button><div id="adm-stats" role="status" style="width:100%;font-weight:800;font-size:13px;color:var(--text)"></div><details style="width:100%;color:var(--text)" ontoggle="var t=this.querySelector('textarea');if(this.open)t.value=localStorage.getItem('adm_notes')||''"><summary style="cursor:pointer;font-weight:800;font-size:13px">🗒️ My to-do notes</summary><textarea rows="4" aria-label="To-do notes" style="width:100%;margin-top:8px;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit" oninput="localStorage.setItem('adm_notes',this.value)"></textarea></details></div>
-
 
           <!-- ── TAB: EXAMS ── -->
           <div id="atab-exams" class="admin-panel active">
@@ -2257,6 +2232,55 @@
               </div>
             </div><!-- /admin-card -->
           </div><!-- /atab-retention -->
+
+          <!-- ══════════════════════════════════════════════════════════
+               COUPONS TAB  (Premium popup discount codes · table: ae_coupons)
+               ══════════════════════════════════════════════════════════ -->
+          <div id="atab-coupons" class="admin-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+              <div>
+                <h2 style="font-size:20px;font-weight:900;color:var(--text);margin:0">🎟 Coupon Codes</h2>
+                <p style="font-size:13px;color:var(--text3);margin:4px 0 0">Premium popup లో students వాడే discount codes manage చేయండి (Monthly / Yearly plans కి)</p>
+              </div>
+              <button class="add-btn" style="margin:0" onclick="_cpaLoad()">🔄 Refresh</button>
+            </div>
+
+            <!-- Add / Edit form -->
+            <div class="admin-card" style="border-color:rgba(26,115,232,.25);margin-bottom:20px">
+              <h3 style="color:var(--primary);margin-bottom:16px" id="acp-title">➕ New coupon</h3>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:14px">
+                <div>
+                  <label style="font-size:13px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px">Code</label>
+                  <input class="edit-box" id="acp-code" placeholder="SAVE20" maxlength="30" style="text-transform:uppercase">
+                </div>
+                <div>
+                  <label style="font-size:13px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px">Discount %</label>
+                  <input class="edit-box" id="acp-pct" type="number" min="1" max="100" placeholder="20">
+                </div>
+                <div>
+                  <label style="font-size:13px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px">Expires (optional)</label>
+                  <input class="edit-box" id="acp-exp" type="date">
+                </div>
+                <div>
+                  <label style="font-size:13px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px">Status</label>
+                  <select class="edit-box" id="acp-act"><option value="1">Active</option><option value="0">Off</option></select>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <button class="add-btn" style="margin:0" id="acp-save" onclick="_cpaSave()">Save coupon</button>
+                <button class="add-btn" style="margin:0;display:none;background:linear-gradient(135deg,#64748b,#475569)" id="acp-cancel" onclick="_cpaReset()">Cancel edit</button>
+              </div>
+              <div id="acp-msg" style="font-size:12.5px;font-weight:600;color:var(--text3);margin-top:10px"></div>
+            </div>
+
+            <!-- Existing coupons -->
+            <div class="admin-card" style="border-color:rgba(26,115,232,.2)">
+              <h3 style="color:var(--primary);margin-bottom:16px">📋 Existing Coupons</h3>
+              <div id="acp-list">
+                <div style="text-align:center;padding:40px;color:var(--text3)">Open this tab to load coupons...</div>
+              </div>
+            </div>
+          </div><!-- /atab-coupons -->
 
         </div><!-- /admin-content-wrap -->
       </div><!-- /admin-main-area -->
