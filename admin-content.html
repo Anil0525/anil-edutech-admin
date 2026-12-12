@@ -39,6 +39,7 @@
         <button class="admin-tab" onclick="switchAdminTab('subscribers',this)">👥 Subscribers</button>
         <button class="admin-tab" onclick="switchAdminTab('payments',this)">💳 Payments</button>
         <button class="admin-tab" onclick="switchAdminTab('coupons',this);if(window._cpaLoad){_cpaLoad()}else{var s=document.createElement('script');s.src='admin-coupons.js?v=1';s.onload=function(){_cpaLoad()};s.onerror=function(){toast('admin-coupons.js load కాలేదు — file upload చేశారా?','error')};document.head.appendChild(s)}">🎟 Coupons</button>
+        <button class="admin-tab" onclick="switchAdminTab('referrals',this);if(!window._rfaLoad){var s=document.createElement('script');s.textContent=document.getElementById('rfa-src').textContent;document.head.appendChild(s)}_rfaLoad()">🤝 Referrals</button>
         <button class="admin-tab" onclick="switchAdminTab('contests',this);_populateContestExamSelect();loadAdminContests()">🏆 Contests</button>
         <button class="admin-tab" onclick="switchAdminTab('retention',this)">📉 Retention</button>
         <button class="admin-tab" onclick="switchAdminTab('analytics',this)">📊 Analytics</button>
@@ -1384,6 +1385,36 @@
               <h3>📋 Scheduled Exams List</h3>
               <div id="sched-list-wrap" style="overflow-x:auto;"></div>
             </div>
+          </div>
+
+          <div id="atab-referrals" class="admin-panel">
+            <script type="text/plain" id="rfa-src">
+/* Admin: Referrals tab */
+window._rfaSet=async function(id,st){
+  var h=Object.assign({},await _aeWriteHdr(),{'Content-Type':'application/json',Prefer:'return=representation'});
+  var r=await fetch(SB_URL+'/rest/v1/rpc/ref_admin_set',{method:'POST',headers:h,body:JSON.stringify({p_id:id,p_status:st})});
+  var ok=r.ok&&(await r.json())===true;
+  toast(ok?'✅ Updated':'❌ Update కాలేదు',ok?'success':'error');_rfaLoad();
+};
+window._rfaLoad=async function(){
+  var w=document.getElementById('rfa-wd'),c=document.getElementById('rfa-cm');if(!w)return;
+  w.innerHTML=c.innerHTML='Loading...';
+  try{
+    var h=Object.assign({},await _aeWriteHdr(),{'Content-Type':'application/json',Prefer:'return=representation'});
+    var r=await fetch(SB_URL+'/rest/v1/rpc/ref_admin_list',{method:'POST',headers:h,body:'{}'}),d=await r.json();
+    if(!r.ok)throw new Error(d.message||r.status);
+    var e=function(v){return escHtml(String(v==null?'':v))};
+    var table=function(head,rows){return rows.length?'<table class="questions-table"><tr>'+head.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+rows.join('')+'</table>':'<div class="empty-state">ఇంకా ఏమీ లేవు</div>'};
+    w.innerHTML=table(['User','UPI','Amount','Date','Status'],d.withdrawals.map(function(x){
+      return '<tr><td>'+e(x.gmail)+'</td><td><b>'+e(x.upi)+'</b></td><td>₹'+e(x.amount)+'</td><td>'+e(x.created_at.slice(0,10))+'</td><td>'
+      +(x.status==='pending'?'<button class="edit-btn" onclick="if(this.dataset.c){_rfaSet('+Number(x.id)+',\'paid\')}else{this.dataset.c=1;this.textContent=\'Confirm paid?\'}">Paid</button> <button class="del-btn" onclick="if(this.dataset.c){_rfaSet('+Number(x.id)+',\'rejected\')}else{this.dataset.c=1;this.textContent=\'Confirm?\'}">Reject</button>':e(x.status))+'</td></tr>'}));
+    c.innerHTML=table(['Referrer','Friend','Plan','Commission','Date'],d.commissions.map(function(x){
+      return '<tr><td>'+e(x.referrer_gmail)+'</td><td>'+e(x.referred_gmail)+'</td><td>'+e(x.plan)+'</td><td>₹'+e(x.commission)+'</td><td>'+e(x.created_at.slice(0,10))+'</td></tr>'}));
+  }catch(err){w.textContent='❌ '+err.message;c.textContent=''}
+};
+</script>
+            <div class="admin-card"><h3>💸 Withdraw Requests</h3><div id="rfa-wd" style="overflow-x:auto"></div></div>
+            <div class="admin-card"><h3>🤝 Commissions</h3><div id="rfa-cm" style="overflow-x:auto"></div></div>
           </div>
 
           <div id="atab-settings" class="admin-panel">
