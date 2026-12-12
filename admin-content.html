@@ -2297,3 +2297,107 @@ function _onEbookAdminDrop(e) {
   if (f) _onEbookFileSelect(f);
 }
 </script>
+
+<!-- ===== Lock/Unlock fix (admin-content.html matrame) ===== -->
+<script type="text/plain" id="ae-lockfix-code">
+(function () {
+  if (window._aeLockFix) { try { renderExamsManageTable() } catch (e) {} return }
+  window._aeLockFix = true;
+  var FAIL = "❌ Server లో save కాలేదు. Admin Sign Out చేసి మళ్ళీ login చేయండి.";
+  function fail() { toast(FAIL, "error", 6000) }
+  function locked(x) { return !!(x.isPremium || x.isLocked) }
+
+  /* PATCH + row తిరిగి వస్తేనే success (RLS silent ga block chesina telusthundi) */
+  async function saveExamLock(id, lock) {
+    try {
+      var r = await fetch(SB_URL + "/rest/v1/ae_exams?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: Object.assign({}, SB_HEADERS, { Prefer: "return=representation" }),
+        body: JSON.stringify({ is_premium: lock, is_locked: lock, updated_at: new Date().toISOString() })
+      });
+      if (!r.ok) return false;
+      var rows = await r.json();
+      return rows.length > 0;
+    } catch (e) { return false }
+  }
+  function saveFolderRow(f) {
+    return sbUpsert("ae_folders", {
+      id: f.id, name: f.name, icon: f.icon || "📁", color: f.color || "#1A73E8",
+      description: f.description || "", banner_image: f.bannerImage || "",
+      is_premium: !!f.isPremium, is_locked: !!f.locked, parent_id: f.parentId || null,
+      sort_order: f.sort_order || 0, updated_at: new Date().toISOString()
+    });
+  }
+  function findFolder(list, id) { return list.find(function (x) { return String(x.id) === String(id) }) }
+
+  window.toggleExamLock = async function (id) {
+    var ex = DB.exams.find(function (x) { return x.id === id });
+    if (!ex) return;
+    var lock = !locked(ex);
+    if (!(await saveExamLock(id, lock))) return fail();
+    ex.isPremium = ex.isLocked = lock;
+    saveDB(); renderExamsManageTable(); filterExams();
+    var fs = getMockFolders(), f = findFolder(fs, ex.mockFolder), p = f && findFolder(fs, f.parentId);
+    if (!lock && ((f && f.locked) || (p && p.locked)))
+      return toast("⚠️ Exam unlock అయింది, కానీ folder locked గా ఉంది. Folder కూడా unlock చేయండి.", "warn", 7000);
+    toast(lock ? '🔒 "' + ex.name + '" — Premium Only!' : '🔓 "' + ex.name + '" — Free!', lock ? "warn" : "success");
+  };
+
+  window.bulkSetFreeLimit = async function (free) {
+    if (!DB.exams || !DB.exams.length) return toast("❌ Exams load కాలేదు", "error");
+    var list = DB.exams.slice().sort(function (a, b) { return a.id - b.id }), n = 0, bad = 0;
+    for (var i = 0; i < list.length; i++) {
+      var lock = !(i < free);
+      if (locked(list[i]) === lock) continue;
+      if (await saveExamLock(list[i].id, lock)) { list[i].isPremium = list[i].isLocked = lock; n++ } else bad++;
+    }
+    saveDB(); renderExamsManageTable(); filterExams();
+    if (bad) toast("❌ " + bad + " exams server లో save కాలేదు. మళ్ళీ login చేసి try చేయండి.", "error", 6000);
+    else toast("✅ Done! " + n + " exams update అయ్యాయి", "success");
+  };
+
+  window.toggleMockFolderLock = async function (id) {
+    var fs = getMockFolders(), f = findFolder(fs, id);
+    if (!f) return;
+    var copy = Object.assign({}, f, { locked: !f.locked });
+    if (!copy.locked) copy.isPremium = false;
+    if (!(await saveFolderRow(copy))) return fail();
+    f.locked = copy.locked; f.isPremium = copy.isPremium;
+    saveMockFolders(fs); renderMockFolderAdminTable(); renderMockFoldersGrid();
+    toast((f.locked ? "🔒 " : "🔓 ") + '"' + f.name + '" folder ' + (f.locked ? "locked!" : "unlocked!"), f.locked ? "warn" : "success");
+  };
+
+  var oldPrem = window.toggleMockFolderPremium;
+  window.toggleMockFolderPremium = async function (id) {
+    oldPrem(id);
+    var f = findFolder(getMockFolders(), id);
+    if (f && !(await saveFolderRow(f))) fail();
+  };
+
+  /* Unlock All Exams / End: server check */
+  ["startFreeAccessDays", "endFreeAccessNow"].forEach(function (name) {
+    var old = window[name];
+    if (!old) return;
+    window[name] = async function (v) {
+      var before = _ls.getItem("ae_free_access");
+      old(v);
+      var now = _ls.getItem("ae_free_access");
+      if (now === before) return;
+      var ok = await sbUpsert("ae_settings", { key: "ae_free_access", value: now, updated_at: new Date().toISOString() });
+      if (!ok) toast("❌ Free access server లో save కాలేదు. ఈ device లో మాత్రమే పనిచేస్తుంది.", "error", 8000);
+    };
+  });
+
+  /* is_locked మాత్రమే ఉన్న exam కి కూడా "Unlock" button చూపించాలి */
+  var oldRender = window.renderExamsManageTable;
+  window.renderExamsManageTable = function () {
+    var changed = DB.exams.filter(function (x) { return x.isLocked && !x.isPremium });
+    changed.forEach(function (x) { x.isPremium = true });
+    try { oldRender.apply(this, arguments) }
+    finally { changed.forEach(function (x) { x.isPremium = false }) }
+  };
+  try { renderExamsManageTable() } catch (e) {}
+})();
+</script>
+<!-- admin-content.html ni outerHTML tho load chesthe <script> run avvadu, anduke ee img -->
+<img src="data:," alt="" style="display:none" onerror="var s=document.createElement('script');s.textContent=document.getElementById('ae-lockfix-code').textContent;document.body.appendChild(s);this.remove()">
