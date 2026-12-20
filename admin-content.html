@@ -35,6 +35,7 @@
         <button class="admin-tab" onclick="switchAdminTab('dailymock',this)">📅 Daily Mock</button>
         <button class="admin-tab" onclick="switchAdminTab('scheduled',this)">🗓 Scheduled</button>
         <button class="admin-tab" onclick="switchAdminTab('bulkimport',this)">📥 Bulk Import</button>
+        <button class="admin-tab" onclick="switchAdminTab('trmanager',this);if(window._trmLoad){_trmLoad()}else{var s=document.createElement('script');s.src='admin-translate.js?v=1';s.onload=function(){_trmLoad()};s.onerror=function(){toast('admin-translate.js load కాలేదు — file upload చేశారా?','error')};document.head.appendChild(s)}">🌐 Telugu</button>
         <div class="admin-tab-group">Users &amp; Revenue</div>
         <button class="admin-tab" onclick="switchAdminTab('subscribers',this)">👥 Subscribers</button>
         <button class="admin-tab" onclick="switchAdminTab('payments',this)">💳 Payments</button>
@@ -351,6 +352,15 @@
               </div>
               <button class="add-btn" onclick="addQuestion()">+ Question Add చేయండి</button>
             </div>
+          </div>
+
+          <!-- ── TAB: TELUGU MANAGER (ae_questions.q_te / opts_te) ── -->
+          <div id="atab-trmanager" class="admin-panel">
+            <div style="margin-bottom:16px">
+              <h2 style="font-size:20px;font-weight:900;color:var(--text);margin:0">🌐 Telugu Manager</h2>
+              <p style="font-size:13px;color:var(--text3);margin:4px 0 0">ప్రశ్నలకు సరైన తెలుగు అనువాదం ఇక్కడ save చేయండి. Save చేసినవి students కి machine translate కంటే ముందుగా కనిపిస్తాయి.</p>
+            </div>
+            <div id="trm-root"></div>
           </div>
 
           <!-- ── TAB: PDF / IMAGES ── -->
