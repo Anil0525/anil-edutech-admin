@@ -36,6 +36,7 @@
         <button class="admin-tab" onclick="switchAdminTab('scheduled',this)">🗓 Scheduled</button>
         <button class="admin-tab" onclick="switchAdminTab('bulkimport',this)">📥 Bulk Import</button>
         <button class="admin-tab" onclick="switchAdminTab('trmanager',this);if(window._trmLoad){_trmLoad()}else{var s=document.createElement('script');s.src='admin-translate.js?v=1';s.onload=function(){_trmLoad()};s.onerror=function(){toast('admin-translate.js load కాలేదు — file upload చేశారా?','error')};document.head.appendChild(s)}">🌐 Telugu</button>
+        <button class="admin-tab" onclick="switchAdminTab('rvmanager',this);if(window._rvaLoad){_rvaLoad()}else{var s=document.createElement('script');s.src='admin-reviews.js?v=1';s.onload=function(){_rvaLoad()};s.onerror=function(){toast('admin-reviews.js load కాలేదు — file upload చేశారా?','error')};document.head.appendChild(s)}">⭐ Reviews</button>
         <div class="admin-tab-group">Users &amp; Revenue</div>
         <button class="admin-tab" onclick="switchAdminTab('subscribers',this)">👥 Subscribers</button>
         <button class="admin-tab" onclick="switchAdminTab('payments',this)">💳 Payments</button>
@@ -352,6 +353,15 @@
               </div>
               <button class="add-btn" onclick="addQuestion()">+ Question Add చేయండి</button>
             </div>
+          </div>
+
+          <!-- ── TAB: REVIEWS + ADMIN REPLIES (ae_exam_reviews.admin_reply) ── -->
+          <div id="atab-rvmanager" class="admin-panel">
+            <div style="margin-bottom:16px">
+              <h2 style="font-size:20px;font-weight:900;color:var(--text);margin:0">⭐ Student Reviews</h2>
+              <p style="font-size:13px;color:var(--text3);margin:4px 0 0">Students ఇచ్చిన reviews కి reply ఇవ్వండి. Reply public సైట్ లో review కింద కనిపిస్తుంది.</p>
+            </div>
+            <div id="rva-root"></div>
           </div>
 
           <!-- ── TAB: TELUGU MANAGER (ae_questions.q_te / opts_te) ── -->
