@@ -54,13 +54,25 @@
     return root;
   }
 
-  function fillExams() {
-    var sel = $("trm-exam"), list = (window.DB && DB.exams) || [];
-    S.exams = list.map(function (e) { return { id: e.id, name: e.name } });
+  function paintExams() {
+    var sel = $("trm-exam");
     sel.innerHTML = '<option value="">— Exam select చేయండి —</option>' + S.exams.map(function (e) {
       return '<option value="' + esc(e.id) + '">' + esc(e.name) + " (ID " + esc(e.id) + ")</option>";
     }).join("");
     if (S.examId) sel.value = S.examId;
+  }
+  function fillExams() {
+    var local = (window.DB && DB.exams) || [];
+    if (local.length) { S.exams = local.map(function (e) { return { id: e.id, name: e.name } }); paintExams(); return Promise.resolve() }
+    $("trm-exam").innerHTML = '<option value="">Loading exams…</option>';
+    return fetch(SB_URL + "/rest/v1/ae_exams?select=*&order=id.asc&limit=2000", { headers: hdr() })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() })
+      .then(function (rows) {
+        S.exams = (rows || []).map(function (e) { return { id: e.id, name: e.name || e.title || e.exam_name || ("Exam " + e.id) } });
+        paintExams();
+      }).catch(function (e) {
+        $("trm-exam").innerHTML = '<option value="">❌ Exams load కాలేదు</option>'; say("❌ Exams load కాలేదు: " + (e.message || e), "error");
+      });
   }
 
   function loadRows() {
