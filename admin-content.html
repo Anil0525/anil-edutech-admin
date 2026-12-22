@@ -28,7 +28,7 @@
         <button class="admin-tab" onclick="switchAdminTab('questions',this)">📝 Questions</button>
         <button class="admin-tab" onclick="switchAdminTab('pdfitems',this)">📁 PDFs/Images</button>
         <button class="admin-tab" onclick="switchAdminTab('videos',this)">🎥 Videos</button>
-        <button class="admin-tab" onclick="switchAdminTab('ebooks',this);renderEbookAdminList()">📖 eBooks</button>
+        <button class="admin-tab" onclick="switchAdminTab('ebooks',this);renderEbookAdminList();if(!window._peList){var s=document.createElement('script');s.textContent=document.getElementById('pe-src').textContent;document.head.appendChild(s)}_peList()">📖 eBooks</button>
         <button class="admin-tab" onclick="switchAdminTab('books',this);loadAdminBooks()">📚 Books</button>
         <button class="admin-tab" onclick="switchAdminTab('carousel',this);loadCarouselAdmin()">🎠 Carousel</button>
         <button class="admin-tab" onclick="switchAdminTab('categories',this);loadCategoryOrderAdmin()">🗂️ Category Order</button>
@@ -2079,6 +2079,46 @@ window._rfaLoad=async function(){
                📖 TAB: EBOOKS
           ══════════════════════════════════════════════════════ -->
           <div id="atab-ebooks" class="admin-panel">
+            <div class="admin-card" style="color:var(--text)">
+<h2 style="font-size:17px;font-weight:900;margin:0 0 8px">💰 Paid E-Books (Store)</h2><input id="pe-exam" list="pe-folders" placeholder="Exam folder (ఉదా: TSPSC Group 2)" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)"><datalist id="pe-folders"></datalist><input id="pe-title" placeholder="Book title" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)"><input id="pe-price" type="number" min="0" placeholder="Price ₹ (0 = free)" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)"><input id="pe-file" type="file" accept="application/pdf" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)"><button id="pe-up" class="admin-tab" onclick="_peAdd()">⬆️ Upload</button><div id="pe-list"></div>
+</div>
+<script type="text/plain" id="pe-src">
+(function(){
+var $=function(i){return document.getElementById(i)},J={'Content-Type':'application/json'},rows=[];
+async function call(p,o){
+  if(window._adminTokenExpiry!==undefined||typeof _adminTokenExpiry!=='undefined'){try{if(Date.now()>_adminTokenExpiry-60000)await _refreshAdminToken()}catch(e){}}
+  o=o||{};o.headers=Object.assign({apikey:SB_KEY,Authorization:SB_HEADERS.Authorization},o.headers);
+  var r=await fetch(SB_URL+p,o),t=await r.text(),d=t?JSON.parse(t):null;
+  if(!r.ok)throw new Error(d&&(d.message||d.error)||('Error '+r.status));return d;
+}
+window._peList=async function(){
+  try{
+    rows=await call('/rest/v1/ae_ebooks?select=*&order=exam,created_at.desc');
+    $('pe-folders').innerHTML='';
+    new Set(rows.map(function(x){return x.exam})).forEach(function(x){$('pe-folders').append(new Option(x))});
+    $('pe-list').innerHTML='';
+    rows.forEach(function(x){
+      var b=document.createElement('button');b.className='admin-tab';b.style.cssText='display:block;width:100%;text-align:left;margin-top:6px';
+      b.textContent=(x.active?'✅ ':'🚫 ')+x.exam+' / '+x.title+' — ₹'+x.price+(x.active?' (hide)':' (show)');
+      b.onclick=async function(){try{await call('/rest/v1/ae_ebooks?id=eq.'+x.id,{method:'PATCH',headers:J,body:JSON.stringify({active:!x.active})});_peList()}catch(e){toast('❌ '+e.message,'error')}};
+      $('pe-list').append(b);
+    });
+  }catch(e){$('pe-list').textContent='❌ '+e.message+' (ebooks.sql run చేశారా?)'}
+};
+window._peAdd=async function(){
+  var f=$('pe-file').files[0],ex=$('pe-exam').value.trim(),ti=$('pe-title').value.trim(),pr=$('pe-price').value;
+  if(!f||!ex||!ti||pr==='')return toast('⚠️ అన్ని fields నింపండి','error');
+  $('pe-up').disabled=true;
+  try{
+    var path=crypto.randomUUID()+'.pdf';
+    await call('/storage/v1/object/ae-ebooks/'+path,{method:'POST',headers:{'Content-Type':'application/pdf'},body:f});
+    await call('/rest/v1/ae_ebooks',{method:'POST',headers:J,body:JSON.stringify({exam:ex,title:ti,price:Number(pr),file_path:path})});
+    $('pe-title').value='';$('pe-file').value='';toast('✅ Upload అయింది','success');_peList();
+  }catch(e){toast('❌ '+e.message,'error')}
+  $('pe-up').disabled=false;
+};
+})();
+</script>
             <div class="admin-card">
 
               <!-- Header -->
