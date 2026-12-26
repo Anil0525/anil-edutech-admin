@@ -28,7 +28,7 @@
         <button class="admin-tab" onclick="switchAdminTab('questions',this)">📝 Questions</button>
         <button class="admin-tab" onclick="switchAdminTab('pdfitems',this)">📁 PDFs/Images</button>
         <button class="admin-tab" onclick="switchAdminTab('videos',this)">🎥 Videos</button>
-        <button class="admin-tab" onclick="switchAdminTab('ebooks',this);renderEbookAdminList();if(!window._peList){var s=document.createElement('script');s.textContent=document.getElementById('pe-src').textContent;document.head.appendChild(s)}_peList()">📖 eBooks</button>
+        <button class="admin-tab" onclick="switchAdminTab('ebooks',this);window._peList&amp;&amp;_peList()">📖 eBooks</button>
         <button class="admin-tab" onclick="switchAdminTab('books',this);loadAdminBooks()">📚 Books</button>
         <button class="admin-tab" onclick="switchAdminTab('carousel',this);loadCarouselAdmin()">🎠 Carousel</button>
         <button class="admin-tab" onclick="switchAdminTab('categories',this);loadCategoryOrderAdmin()">🗂️ Category Order</button>
@@ -2079,155 +2079,148 @@ window._rfaLoad=async function(){
                📖 TAB: EBOOKS
           ══════════════════════════════════════════════════════ -->
           <div id="atab-ebooks" class="admin-panel">
-            <div class="admin-card" style="color:var(--text)">
-<h2 style="font-size:17px;font-weight:900;margin:0 0 8px">💰 Paid E-Books (Store)</h2><input id="pe-exam" list="pe-folders" placeholder="Exam folder (ఉదా: TSPSC Group 2)" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)"><datalist id="pe-folders"></datalist><input id="pe-title" placeholder="Book title" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)"><input id="pe-price" type="number" min="0" placeholder="Price ₹ (0 = free)" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)"><input id="pe-file" type="file" accept="application/pdf" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)"><button id="pe-up" class="admin-tab" onclick="_peAdd()">⬆️ Upload</button><div id="pe-list"></div>
+<style>
+#atab-ebooks .eb-box{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px;color:var(--text)}
+#atab-ebooks h2{font-size:18px;font-weight:900;margin:0 0 4px}
+#atab-ebooks p{font-size:13px;color:var(--text3);margin:0 0 14px}
+#atab-ebooks label{display:block;font-size:12.5px;font-weight:700;margin-bottom:12px}
+#atab-ebooks input[type=text],#atab-ebooks input[type=number],#atab-ebooks input[type=search]{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:600 14px inherit;font-family:inherit}
+#atab-ebooks #pe-drop{border:2px dashed var(--border);border-radius:12px;padding:22px;text-align:center;cursor:pointer;word-break:break-word}
+#atab-ebooks #pe-drop.over,#atab-ebooks #pe-drop.has{border-color:#2563EB;background:rgba(37,99,235,.07)}
+#atab-ebooks #pe-file{position:absolute;width:1px;height:1px;opacity:0}
+#atab-ebooks progress{width:100%;height:10px;margin-bottom:10px}
+#atab-ebooks .eb-main{width:100%;padding:13px;border:0;border-radius:10px;background:#1D4ED8;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer}
+#atab-ebooks .eb-main:disabled{opacity:.6}
+#atab-ebooks h3{font-size:14px;margin:16px 0 6px}
+#atab-ebooks .eb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 0;border-top:1px solid var(--border)}
+#atab-ebooks .eb-name{flex:1;min-width:170px;font-weight:700;font-size:13.5px;word-break:break-word}
+#atab-ebooks .eb-name small{display:block;color:var(--text3);font-weight:600;margin-top:2px}
+#atab-ebooks .eb-btn{padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:700 12px inherit;font-family:inherit;cursor:pointer}
+#atab-ebooks .eb-del{color:#dc2626}
+</style>
+<div class="eb-box">
+  <h2>📖 కొత్త eBook</h2>
+  <p>Price 0 పెడితే free. PDF మాత్రమే.</p>
+  <label>Exam folder<input id="pe-exam" type="text" list="pe-folders" placeholder="ఉదా: TSPSC Group 2"></label>
+  <datalist id="pe-folders"></datalist>
+  <label>Book పేరు<input id="pe-title" type="text" placeholder="ఉదా: Indian Polity Notes"></label>
+  <label>Price ₹<input id="pe-price" type="number" min="0" step="1" placeholder="0"></label>
+  <label id="pe-drop" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="_peDrop(event)">
+    <span id="pe-fname">📄 PDF select చేయడానికి ఇక్కడ నొక్కండి</span>
+    <input id="pe-file" type="file" accept=".pdf,application/pdf" onchange="_pePick(this.files[0])">
+  </label>
+  <progress id="pe-bar" max="100" value="0" style="display:none"></progress>
+  <button type="button" id="pe-up" class="eb-main" onclick="_peAdd()">Upload చేయండి</button>
 </div>
+<div class="eb-box">
+  <h2>📚 మీ eBooks</h2>
+  <label>వెతకండి<input id="pe-q" type="search" placeholder="Book లేదా folder పేరు" oninput="_peDraw()"></label>
+  <div id="pe-list">⏳ Loading...</div>
+</div>
+</div><!-- /atab-ebooks -->
 <script type="text/plain" id="pe-src">
 (function(){
-var $=function(i){return document.getElementById(i)},J={'Content-Type':'application/json'},rows=[];
-async function call(p,o){
-  if(window._adminTokenExpiry!==undefined||typeof _adminTokenExpiry!=='undefined'){try{if(Date.now()>_adminTokenExpiry-60000)await _refreshAdminToken()}catch(e){}}
-  o=o||{};o.headers=Object.assign({apikey:SB_KEY,Authorization:SB_HEADERS.Authorization},o.headers);
-  var r=await fetch(SB_URL+p,o),t=await r.text(),d=t?JSON.parse(t):null;
-  if(!r.ok)throw new Error(d&&(d.message||d.error)||('Error '+r.status));return d;
+var $=function(i){return document.getElementById(i)},rows=[],file=null,busy=false;
+async function auth(){
+  try{if(typeof _adminTokenExpiry!=='undefined'&&_adminTokenExpiry&&Date.now()>_adminTokenExpiry-60000)await _refreshAdminToken()}catch(e){}
+  return {apikey:SB_KEY,Authorization:SB_HEADERS.Authorization};
 }
+async function call(path,method,body){
+  var h=await auth();if(body){h['Content-Type']='application/json';}
+  if(method&&method!=='GET')h.Prefer='return=representation';
+  var r=await fetch(SB_URL+path,{method:method||'GET',headers:h,body:body?JSON.stringify(body):undefined}),t=await r.text(),d=null;
+  try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error(d&&(d.message||d.error)||('Error '+r.status));
+  return d;
+}
+async function change(id,method,body){
+  var d=await call('/rest/v1/ae_ebooks?id=eq.'+encodeURIComponent(id),method,body);
+  if(!d||!d.length)throw new Error('Save కాలేదు. Admin Sign Out చేసి మళ్ళీ login చేయండి.');
+  return d[0];
+}
+function removeFile(p){return call('/storage/v1/object/ae-ebooks/'+p,'DELETE').catch(function(){})}
+function err(e){toast('❌ '+e.message,'error',7000)}
+function el(tag,cls,text){var x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
+
+window._pePick=function(f){
+  if(f&&!/\.pdf$/i.test(f.name)){f=null;toast('⚠️ PDF file మాత్రమే','error')}
+  file=f||null;
+  $('pe-fname').textContent=file?'✅ '+file.name+' ('+(file.size/1048576).toFixed(1)+' MB)':'📄 PDF select చేయడానికి ఇక్కడ నొక్కండి';
+  $('pe-drop').classList.toggle('has',!!file);
+  if(file&&!$('pe-title').value.trim())$('pe-title').value=file.name.replace(/\.pdf$/i,'').replace(/[_]+/g,' ');
+};
+window._peDrop=function(e){e.preventDefault();$('pe-drop').classList.remove('over');_pePick(e.dataTransfer.files[0])};
+
+window._peDraw=function(){
+  var q=$('pe-q').value.trim().toLowerCase(),box=$('pe-list'),groups={};
+  box.textContent='';
+  rows.filter(function(x){return(x.exam+' '+x.title).toLowerCase().indexOf(q)>-1}).forEach(function(x){(groups[x.exam]=groups[x.exam]||[]).push(x)});
+  var keys=Object.keys(groups).sort();
+  if(!keys.length){box.textContent=rows.length?'ఏమీ దొరకలేదు.':'ఇంకా eBooks లేవు. పైన మొదటి PDF upload చేయండి.';return}
+  keys.forEach(function(k){
+    box.append(el('h3','','📁 '+k+' ('+groups[k].length+')'));
+    groups[k].forEach(function(x){
+      var row=el('div','eb-row'),name=el('div','eb-name',x.title);
+      name.append(el('small','',(Number(x.price)>0?'₹'+x.price:'Free')+' · '+(x.active?'Users కి కనిపిస్తోంది':'Hidden')));
+      row.append(name);
+      function btn(label,cls,fn){var b=el('button','eb-btn '+cls,label);b.type='button';b.onclick=async function(){b.disabled=true;try{await fn()}catch(e){err(e)}b.disabled=false};row.append(b)}
+      btn('✏️ Edit','',async function(){
+        var t=prompt('Book పేరు',x.title);if(t===null)return;
+        var p=prompt('Price ₹ (0 = free)',x.price);if(p===null)return;
+        if(!t.trim()||!p.trim()||!(Number(p)>=0))return toast('⚠️ పేరు, సరైన price ఇవ్వండి','error');
+        Object.assign(x,await change(x.id,'PATCH',{title:t.trim(),price:Number(p)}));_peDraw();toast('✅ Save అయింది','success');
+      });
+      btn(x.active?'🚫 Hide':'👁️ Show','',async function(){Object.assign(x,await change(x.id,'PATCH',{active:!x.active}));_peDraw()});
+      btn('🗑️ Delete','eb-del',async function(){
+        if(!confirm('"'+x.title+'" ని permanent గా delete చేయాలా? కొన్నవాళ్ళు కూడా ఇక download చేయలేరు. అనుమానం ఉంటే Hide వాడండి.'))return;
+        await change(x.id,'DELETE');
+        if(x.file_path)await removeFile(x.file_path);
+        rows=rows.filter(function(y){return y!==x});_peDraw();toast('🗑️ Delete అయింది','success');
+      });
+      box.append(row);
+    });
+  });
+};
+
 window._peList=async function(){
   try{
     rows=await call('/rest/v1/ae_ebooks?select=*&order=exam,created_at.desc');
-    $('pe-folders').innerHTML='';
-    new Set(rows.map(function(x){return x.exam})).forEach(function(x){$('pe-folders').append(new Option(x))});
-    $('pe-list').innerHTML='';
-    rows.forEach(function(x){
-      var b=document.createElement('button');b.className='admin-tab';b.style.cssText='display:block;width:100%;text-align:left;margin-top:6px';
-      b.textContent=(x.active?'✅ ':'🚫 ')+x.exam+' / '+x.title+' — ₹'+x.price+(x.active?' (hide)':' (show)');
-      b.onclick=async function(){try{await call('/rest/v1/ae_ebooks?id=eq.'+x.id,{method:'PATCH',headers:J,body:JSON.stringify({active:!x.active})});_peList()}catch(e){toast('❌ '+e.message,'error')}};
-      $('pe-list').append(b);
-    });
-  }catch(e){$('pe-list').textContent='❌ '+e.message+' (ebooks.sql run చేశారా?)'}
+    var dl=$('pe-folders');dl.textContent='';
+    new Set(rows.map(function(x){return x.exam})).forEach(function(x){dl.append(new Option(x))});
+    _peDraw();
+  }catch(e){$('pe-list').textContent='❌ List load కాలేదు: '+e.message}
 };
+
+async function upload(path,f){
+  var h=await auth(),bar=$('pe-bar');
+  await new Promise(function(ok,no){
+    var x=new XMLHttpRequest();x.open('POST',SB_URL+'/storage/v1/object/ae-ebooks/'+path);
+    for(var k in h)x.setRequestHeader(k,h[k]);
+    x.setRequestHeader('Content-Type','application/pdf');
+    x.upload.onprogress=function(e){if(e.lengthComputable)bar.value=e.loaded/e.total*100};
+    x.onload=function(){if(x.status<300)return ok();var m='Upload error '+x.status;try{m=JSON.parse(x.responseText).message||m}catch(e){}no(new Error(m))};
+    x.onerror=function(){no(new Error('Internet problem. మళ్ళీ try చేయండి.'))};
+    x.send(f);
+  });
+}
+
 window._peAdd=async function(){
-  var f=$('pe-file').files[0],ex=$('pe-exam').value.trim(),ti=$('pe-title').value.trim(),pr=$('pe-price').value;
-  if(!f||!ex||!ti||pr==='')return toast('⚠️ అన్ని fields నింపండి','error');
-  $('pe-up').disabled=true;
+  if(busy)return;
+  var ex=$('pe-exam').value.trim(),ti=$('pe-title').value.trim(),pr=$('pe-price').value.trim();
+  if(!ex||!ti||pr===''||!(Number(pr)>=0)||!file)return toast('⚠️ Folder, పేరు, price, PDF అన్నీ ఇవ్వండి','error');
+  busy=true;$('pe-up').disabled=true;$('pe-up').textContent='Upload అవుతోంది...';$('pe-bar').value=0;$('pe-bar').style.display='block';
+  var path=crypto.randomUUID()+'.pdf';
   try{
-    var path=crypto.randomUUID()+'.pdf';
-    await call('/storage/v1/object/ae-ebooks/'+path,{method:'POST',headers:{'Content-Type':'application/pdf'},body:f});
-    await call('/rest/v1/ae_ebooks',{method:'POST',headers:J,body:JSON.stringify({exam:ex,title:ti,price:Number(pr),file_path:path})});
-    $('pe-title').value='';$('pe-file').value='';toast('✅ Upload అయింది','success');_peList();
-  }catch(e){toast('❌ '+e.message,'error')}
-  $('pe-up').disabled=false;
+    await upload(path,file);
+    try{await call('/rest/v1/ae_ebooks','POST',{exam:ex,title:ti,price:Number(pr),file_path:path})}
+    catch(e){await removeFile(path);throw e}
+    _pePick(null);$('pe-file').value='';$('pe-title').value='';
+    toast('✅ eBook add అయింది','success');await _peList();
+  }catch(e){err(e)}
+  busy=false;$('pe-up').disabled=false;$('pe-up').textContent='Upload చేయండి';$('pe-bar').style.display='none';
 };
 })();
 </script>
-            <div class="admin-card">
-
-              <!-- Header -->
-              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
-                <div>
-                  <h2 style="font-size:17px;font-weight:900;color:var(--text);margin:0 0 4px;">📖 eBooks Manager</h2>
-                  <p style="font-size:12.5px;color:var(--text3);margin:0;">PDF eBooks upload చేయండి — users read-only గా చదువుతారు (download కాదు) · Max 200 MB per file</p>
-                </div>
-              </div>
-
-              <!-- ── ADD EBOOK FORM ── -->
-              <div style="background:var(--bg2,rgba(0,0,0,.03));border:1.5px solid var(--border);border-radius:14px;padding:18px;margin-bottom:24px;">
-                <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:14px;">➕ New eBook Add చేయండి</div>
-
-                <!-- Title -->
-                <div style="margin-bottom:12px;">
-                  <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin-bottom:5px;">📝 Title *</label>
-                  <input id="ebook-admin-title" type="text" placeholder="eBook title enter చేయండి..."
-                    style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13.5px;font-weight:600;background:var(--bg);color:var(--text);font-family:inherit;box-sizing:border-box;">
-                </div>
-
-                <!-- Subject -->
-                <div style="margin-bottom:12px;">
-                  <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin-bottom:5px;">📚 Subject / Category</label>
-                  <select id="ebook-admin-sub"
-                    style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13.5px;font-weight:600;background:var(--bg);color:var(--text);font-family:inherit;box-sizing:border-box;">
-                    <option value="">-- Subject select చేయండి --</option>
-                    <option value="Telugu History">📜 Telugu History</option>
-                    <option value="Indian History">🇮🇳 Indian History</option>
-                    <option value="Geography">🗺️ Geography</option>
-                    <option value="Polity">⚖️ Polity</option>
-                    <option value="Economy">💹 Economy</option>
-                    <option value="Science">🔬 Science</option>
-                    <option value="Environment">🌿 Environment</option>
-                    <option value="Mathematics">🧮 Mathematics</option>
-                    <option value="General Knowledge">📰 General Knowledge</option>
-                    <option value="Current Affairs">🗞️ Current Affairs</option>
-                    <option value="English">🔤 English</option>
-                    <option value="Reasoning">🧠 Reasoning</option>
-                    <option value="Computer">💻 Computer</option>
-                    <option value="Other">📁 Other</option>
-                  </select>
-                </div>
-
-                <!-- Description -->
-                <div style="margin-bottom:16px;">
-                  <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin-bottom:5px;">📄 Description (optional)</label>
-                  <textarea id="ebook-admin-desc" placeholder="Brief description..." rows="2"
-                    style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;background:var(--bg);color:var(--text);font-family:inherit;box-sizing:border-box;resize:vertical;"></textarea>
-                </div>
-
-                <!-- PDF Drop Zone -->
-                <div style="margin-bottom:14px;">
-                  <label style="font-size:12px;font-weight:700;color:var(--text3);display:block;margin-bottom:8px;">📁 PDF File * (max 200 MB)</label>
-
-                  <div id="ebook-admin-dropzone"
-                    onclick="document.getElementById('ebook-admin-file-input').click()"
-                    ondrop="_onEbookAdminDrop(event)"
-                    ondragover="event.preventDefault();this.style.borderColor='var(--primary)'"
-                    ondragleave="this.style.borderColor='var(--border)'"
-                    style="border:2px dashed var(--border);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--bg);">
-                    <div style="font-size:36px;margin-bottom:8px;">📄</div>
-                    <div style="font-size:13px;font-weight:700;color:var(--text2);">PDF drag & drop చేయండి</div>
-                    <div style="font-size:12px;color:var(--text3);margin-top:4px;">లేదా click చేసి file select చేయండి</div>
-                    <div style="font-size:11px;color:var(--text3);margin-top:6px;font-weight:600;">PDF only &nbsp;·&nbsp; Max 200 MB</div>
-                  </div>
-                  <input id="ebook-admin-file-input" type="file" accept=".pdf,application/pdf"
-                    style="display:none;" onchange="_onEbookFileSelect(this.files[0])">
-
-                  <!-- File Preview -->
-                  <div id="ebook-admin-file-preview"
-                    style="display:none;margin-top:10px;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);display:none;align-items:center;gap:12px;">
-                    <span style="font-size:24px;flex-shrink:0;">📄</span>
-                    <div style="flex:1;min-width:0;">
-                      <div id="ebook-admin-filename" style="font-size:13px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-                      <div id="ebook-admin-filesize" style="font-size:11.5px;color:var(--text3);margin-top:2px;font-weight:600;"></div>
-                    </div>
-                    <button onclick="_clearEbookAdminFile()"
-                      style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#ef4444;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;">✕ Remove</button>
-                  </div>
-                </div>
-
-                <!-- Progress Bar -->
-                <div id="ebook-admin-progress" style="display:none;margin-bottom:14px;">
-                  <div style="height:8px;background:var(--border);border-radius:10px;overflow:hidden;margin-bottom:6px;">
-                    <div id="ebook-admin-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#1B2D5E,#2563EB);border-radius:10px;transition:width .3s;"></div>
-                  </div>
-                  <div id="ebook-admin-pct" style="font-size:12px;font-weight:700;color:var(--text3);text-align:center;">0% uploaded...</div>
-                </div>
-
-                <!-- Submit Button -->
-                <button onclick="addEbookAdmin()"
-                  style="width:100%;padding:12px;background:linear-gradient(135deg,#1B2D5E,#2563EB);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:.3px;">
-                  📤 eBook Upload & Save
-                </button>
-
-                <!-- Status Message -->
-                <div id="ebook-admin-status"
-                  style="display:none;margin-top:10px;font-size:13px;font-weight:700;text-align:center;padding:8px 12px;border-radius:8px;background:var(--bg2,rgba(0,0,0,.04));"></div>
-              </div>
-
-              <!-- ── EXISTING EBOOKS LIST ── -->
-              <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:12px;">📚 Uploaded eBooks</div>
-              <div id="ebook-admin-list">
-                <div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;font-weight:600;">⏳ Loading...</div>
-              </div>
-
-            </div><!-- /admin-card -->
-          </div><!-- /atab-ebooks -->
 
           <!-- ══════════════════════════════════════════════════════
                📚 TAB: BOOKS (affiliate)
@@ -2378,17 +2371,6 @@ window._peAdd=async function(){
     </div><!-- /admin-layout -->
   </div><!-- /page-admin -->
 
-<script>
-// ── eBook admin drop zone handler ──
-function _onEbookAdminDrop(e) {
-  e.preventDefault();
-  var dz = document.getElementById('ebook-admin-dropzone');
-  if (dz) dz.style.borderColor = 'var(--border)';
-  var f = e.dataTransfer && e.dataTransfer.files[0];
-  if (f) _onEbookFileSelect(f);
-}
-</script>
-
 <!-- ===== Lock/Unlock fix (admin-content.html matrame) ===== -->
 <script type="text/plain" id="ae-lockfix-code">
 (function () {
@@ -2491,4 +2473,4 @@ function _onEbookAdminDrop(e) {
 })();
 </script>
 <!-- admin-content.html ni outerHTML tho load chesthe <script> run avvadu, anduke ee img -->
-<img src="data:," alt="" style="display:none" onerror="var s=document.createElement('script');s.textContent=document.getElementById('ae-lockfix-code').textContent;document.body.appendChild(s);this.remove()">
+<img src="data:," alt="" style="display:none" onerror="['ae-lockfix-code','pe-src'].forEach(function(i){var s=document.createElement('script');s.textContent=document.getElementById(i).textContent;document.body.appendChild(s)});this.remove()">
