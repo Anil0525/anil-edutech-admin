@@ -2109,6 +2109,7 @@ window._rfaLoad=async function(){
     <span id="pe-fname">📄 PDF select చేయడానికి ఇక్కడ నొక్కండి</span>
     <input id="pe-file" type="file" accept=".pdf,application/pdf" onchange="_pePick(this.files[0])">
   </label>
+  <label>Cover photo (optional)<input id="pe-cover" type="file" accept="image/*" style="display:block;margin-top:6px"></label>
   <progress id="pe-bar" max="100" value="0" style="display:none"></progress>
   <button type="button" id="pe-up" class="eb-main" onclick="_peAdd()">Upload చేయండి</button>
 </div>
@@ -2142,6 +2143,25 @@ function removeFile(p){return call('/storage/v1/object/ae-ebooks/'+p,'DELETE').c
 function err(e){toast('❌ '+e.message,'error',7000)}
 function el(tag,cls,text){var x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
 
+function shrink(f){
+  return new Promise(function(ok,no){
+    var img=new Image(),u=URL.createObjectURL(f);
+    img.onload=function(){
+      var w=Math.min(320,img.width),h=Math.round(img.height*w/img.width),c=document.createElement('canvas');c.width=w;c.height=h;
+      var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=function(){URL.revokeObjectURL(u);no(new Error('ఈ photo open అవ్వలేదు. JPG లేదా PNG వాడండి.'))};
+    img.src=u;
+  });
+}
+function pickCover(x){
+  var i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=async function(){
+    try{Object.assign(x,await change(x.id,'PATCH',{cover:await shrink(i.files[0])}));_peDraw();toast('✅ Cover save అయింది','success')}catch(e){err(e)}
+  };
+  i.click();
+}
 window._pePick=function(f){
   if(f&&!/\.pdf$/i.test(f.name)){f=null;toast('⚠️ PDF file మాత్రమే','error')}
   file=f||null;
@@ -2161,9 +2181,12 @@ window._peDraw=function(){
     box.append(el('h3','','📁 '+k+' ('+groups[k].length+')'));
     groups[k].forEach(function(x){
       var row=el('div','eb-row'),name=el('div','eb-name',x.title);
+      if(x.cover){var im=el('img');im.src=x.cover;im.alt='';im.style.cssText='width:44px;height:60px;object-fit:cover;border-radius:6px';row.append(im)}
       name.append(el('small','',(Number(x.price)>0?'₹'+x.price:'Free')+' · '+(x.active?'Users కి కనిపిస్తోంది':'Hidden')));
+      name.append(el('small','','👁️ '+(x.view_count||0)+' మంది చూశారు · 👆 '+(x.click_count||0)+' మంది click చేశారు'));
       row.append(name);
       function btn(label,cls,fn){var b=el('button','eb-btn '+cls,label);b.type='button';b.onclick=async function(){b.disabled=true;try{await fn()}catch(e){err(e)}b.disabled=false};row.append(b)}
+      btn('🖼️ Cover','',async function(){pickCover(x)});
       btn('✏️ Edit','',async function(){
         var t=prompt('Book పేరు',x.title);if(t===null)return;
         var p=prompt('Price ₹ (0 = free)',x.price);if(p===null)return;
@@ -2211,10 +2234,12 @@ window._peAdd=async function(){
   busy=true;$('pe-up').disabled=true;$('pe-up').textContent='Upload అవుతోంది...';$('pe-bar').value=0;$('pe-bar').style.display='block';
   var path=crypto.randomUUID()+'.pdf';
   try{
+    var rec={exam:ex,title:ti,price:Number(pr),file_path:path},cf=$('pe-cover').files[0];
+    if(cf)rec.cover=await shrink(cf);
     await upload(path,file);
-    try{await call('/rest/v1/ae_ebooks','POST',{exam:ex,title:ti,price:Number(pr),file_path:path})}
+    try{await call('/rest/v1/ae_ebooks','POST',rec)}
     catch(e){await removeFile(path);throw e}
-    _pePick(null);$('pe-file').value='';$('pe-title').value='';
+    _pePick(null);$('pe-file').value='';$('pe-title').value='';$('pe-cover').value='';
     toast('✅ eBook add అయింది','success');await _peList();
   }catch(e){err(e)}
   busy=false;$('pe-up').disabled=false;$('pe-up').textContent='Upload చేయండి';$('pe-bar').style.display='none';
