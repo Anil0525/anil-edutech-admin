@@ -726,6 +726,66 @@
 
           <!-- ── TAB: PAYMENTS ── -->
           <div id="atab-payments" class="admin-panel">
+<style>
+#atab-payments{--bg:#F5F8FF;--card:#fff;--surface:#fff;--border:#E3E9FB;--border2:#CBD5F5;--text:#1e2a4a;--text2:#475578;--text3:#66749a;--primary:#2563eb;--amber:#c2560a;--amber-soft:#fff1e0;--teal:#0b8f73;--teal-soft:#dcf8ef;--red:#d6336c;color-scheme:light;background:linear-gradient(160deg,#eef4ff,#fdf2ff 55%,#fff7ed);border-radius:18px;padding:14px;color:var(--text)}
+#atab-payments .admin-card{background:#fff;color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 8px 24px rgba(99,102,241,.1)}
+#atab-payments input[type=text],#atab-payments input[type=number]{background:#fff;color:var(--text);border:1.5px solid var(--border2)}
+#atab-payments .add-btn{background:linear-gradient(90deg,#3b82f6,#a855f7);color:#fff;border:0}
+#atab-payments .pay-hero{background:linear-gradient(110deg,#60a5fa,#c084fc 55%,#fb923c);color:#1a1240;border-radius:18px;padding:20px;margin-bottom:14px;font-size:22px;font-weight:900}
+#atab-payments .pay-hero small{display:block;font-size:13px;font-weight:700}
+#atab-payments #payment-stats-grid>div{border:0!important;border-top:4px solid #3b82f6!important;background:#eaf2ff!important}
+#atab-payments #payment-stats-grid>div:nth-child(5n+2){background:#f3e8ff!important;border-top-color:#a855f7!important}
+#atab-payments #payment-stats-grid>div:nth-child(5n+3){background:#dcfce7!important;border-top-color:#22c55e!important}
+#atab-payments #payment-stats-grid>div:nth-child(5n+4){background:#ffedd5!important;border-top-color:#f97316!important}
+#atab-payments #payment-stats-grid>div:nth-child(5n){background:#fce7f3!important;border-top-color:#ec4899!important}
+#atab-payments .pay-chart{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px;font-size:13px;font-weight:900}
+#atab-payments th{background:#eef2ff;color:#3730a3}
+#atab-payments tbody tr:nth-child(even){background:#faf5ff}
+</style>
+<div class="pay-hero">💳 Payments<small>Revenue, plans, Razorpay settings</small></div>
+            <div class="admin-card">
+              <h3>📊 Payment Statistics</h3>
+              <div id="payment-stats-grid"
+                style="display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:18px;">
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px;">
+                <div class="pay-chart">
+                  <div style="font-size:13px;font-weight:900;color:var(--text);margin-bottom:10px;">📈 Revenue Trend
+                    — Last 14 Days</div>
+                  <div style="height:190px;"><canvas id="payment-revenue-chart"></canvas></div>
+                </div>
+                <div class="pay-chart">
+                  <div style="font-size:13px;font-weight:900;color:var(--text);margin-bottom:10px;">🥧 Plan
+                    Distribution</div>
+                  <div style="height:190px;"><canvas id="payment-plan-donut"></canvas></div>
+                </div>
+              </div>
+
+              <div style="overflow-x:auto">
+                <table class="exams-manage-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Name</th>
+                      <th>Gmail</th>
+                      <th>Plan</th>
+                      <th>Amount</th>
+                      <th>UTR/ID</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payments-table">
+                    <tr>
+                      <td colspan="8" style="text-align:center;color:var(--text3);padding:16px">Payment records లేవు
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <div class="admin-card" style="border-color:rgba(26,115,232,.25)">
               <h3 style="color:var(--primary)">💳 Payment System Control</h3>
               <div style="font-size:13px;color:var(--text2);margin-bottom:16px;font-weight:600;line-height:1.7">
@@ -782,49 +842,7 @@
               <div id="rzp-save-status" style="font-size:12.5px;margin-top:8px;font-weight:600;display:none"></div>
             </div>
 
-            <div class="admin-card">
-              <h3>📊 Payment Statistics</h3>
-              <div id="payment-stats-grid"
-                style="display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:18px;">
-              </div>
-
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px;">
-                <div style="background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:14px;">
-                  <div style="font-size:13px;font-weight:900;color:var(--text);margin-bottom:10px;">📈 Revenue Trend
-                    — Last 14 Days</div>
-                  <div style="height:190px;"><canvas id="payment-revenue-chart"></canvas></div>
-                </div>
-                <div style="background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:14px;">
-                  <div style="font-size:13px;font-weight:900;color:var(--text);margin-bottom:10px;">🥧 Plan
-                    Distribution</div>
-                  <div style="height:190px;"><canvas id="payment-plan-donut"></canvas></div>
-                </div>
-              </div>
-
-              <div style="overflow-x:auto">
-                <table class="exams-manage-table">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Name</th>
-                      <th>Gmail</th>
-                      <th>Plan</th>
-                      <th>Amount</th>
-                      <th>UTR/ID</th>
-                      <th>Date</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody id="payments-table">
-                    <tr>
-                      <td colspan="8" style="text-align:center;color:var(--text3);padding:16px">Payment records లేవు
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
             </div>
-          </div>
 
 
           <!-- ── TAB: CONTESTS ── -->
