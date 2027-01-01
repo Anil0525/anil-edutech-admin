@@ -725,110 +725,33 @@
           </div>
 
           <!-- ── TAB: PAYMENTS ── -->
-          <div id="atab-payments" class="admin-panel">
+<div id="atab-payments" class="admin-panel">
 <style>
-#atab-payments{--bg:#F5F8FF;--card:#fff;--surface:#fff;--border:#E3E9FB;--border2:#CBD5F5;--text:#1e2a4a;--text2:#475578;--text3:#66749a;--primary:#2563eb;--amber:#c2560a;--amber-soft:#fff1e0;--teal:#0b8f73;--teal-soft:#dcf8ef;--red:#d6336c;color-scheme:light;background:linear-gradient(160deg,#eef4ff,#fdf2ff 55%,#fff7ed);border-radius:18px;padding:14px;color:var(--text)}
-#atab-payments .admin-card{background:#fff;color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 8px 24px rgba(99,102,241,.1)}
-#atab-payments input[type=text],#atab-payments input[type=number]{background:#fff;color:var(--text);border:1.5px solid var(--border2)}
-#atab-payments .add-btn{background:linear-gradient(90deg,#3b82f6,#a855f7);color:#fff;border:0}
-#atab-payments .pay-hero{background:linear-gradient(110deg,#60a5fa,#c084fc 55%,#fb923c);color:#1a1240;border-radius:18px;padding:20px;margin-bottom:14px;font-size:22px;font-weight:900}
-#atab-payments .pay-hero small{display:block;font-size:13px;font-weight:700}
-#atab-payments #payment-stats-grid>div{border:0!important;border-top:4px solid #3b82f6!important;background:#eaf2ff!important}
-#atab-payments #payment-stats-grid>div:nth-child(5n+2){background:#f3e8ff!important;border-top-color:#a855f7!important}
-#atab-payments #payment-stats-grid>div:nth-child(5n+3){background:#dcfce7!important;border-top-color:#22c55e!important}
-#atab-payments #payment-stats-grid>div:nth-child(5n+4){background:#ffedd5!important;border-top-color:#f97316!important}
-#atab-payments #payment-stats-grid>div:nth-child(5n){background:#fce7f3!important;border-top-color:#ec4899!important}
-#atab-payments .pay-chart{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px;font-size:13px;font-weight:900}
-#atab-payments th{background:#eef2ff;color:#3730a3}
-#atab-payments tbody tr:nth-child(even){background:#faf5ff}
+#atab-payments{--bg:#f6f7fb;--card:#fff;--surface:#fff;--border:#e8eaf3;--border2:#d5d9ea;--text:#171a2f;--text2:#4b5070;--text3:#777d9c;--primary:#5b4bff;--amber:#b45309;--amber-soft:#fff4e0;color-scheme:light;color:#171a2f;background:#f6f7fb;border-radius:20px;padding:18px}
+#atab-payments .admin-card,#atab-payments .bx{background:#fff;color:#171a2f;border:1px solid #e8eaf3;border-radius:20px;box-shadow:none;padding:20px;margin:0 0 16px;min-width:0}
+#atab-payments input[type=text],#atab-payments input[type=number]{background:#fff;color:#171a2f;border:1px solid #d5d9ea}
+#atab-payments .r{position:absolute;opacity:0}
+#atab-payments .nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+#atab-payments .nav h2{margin:0 auto 0 0;font-size:24px}
+#atab-payments .nav label{padding:9px 16px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer;background:#fff;border:1px solid #e8eaf3}
+#atab-payments .v{display:none}
+#py1:checked~.v1,#py2:checked~.v2,#py3:checked~.v3{display:block!important}
+#py1:checked~.nav [for=py1],#py2:checked~.nav [for=py2],#py3:checked~.nav [for=py3]{background:#5b4bff;border-color:#5b4bff;color:#fff}
+#atab-payments .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+#atab-payments .hero{background:linear-gradient(120deg,#5b4bff,#b83bd8 60%,#e8467c);color:#fff;border-radius:24px;padding:26px;margin-bottom:16px}
+#atab-payments .hero b{display:block;font-size:46px;line-height:1.2}
+#atab-payments .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#atab-payments .chips span{background:#ffffff2e;border-radius:12px;padding:10px 16px;font-weight:700}
+#atab-payments h4{margin:0 0 14px;font-size:15px}
+#atab-payments .cols{display:flex;align-items:flex-end;gap:12px;height:190px}#atab-payments .cols div{flex:1;text-align:center;font-size:11px;font-weight:700;color:#4b5070}#atab-payments .cols i{display:block;border-radius:10px;margin:6px auto;max-width:48px}
+#atab-payments .tx{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eef0f7}#atab-payments .tx div{flex:1;min-width:0;overflow-wrap:anywhere}#atab-payments .tx small{display:block;color:#777d9c}
+#atab-payments .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:900;flex:none}
 </style>
-<div class="pay-hero">💳 Payments<small>Revenue, plans, Razorpay settings</small></div>
-            <div class="admin-card">
-              <h3>📊 Payment Statistics</h3>
-              <div id="payment-stats-grid"
-                style="display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:18px;">
-              </div>
-
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px;">
-                <div class="pay-chart">
-                  <div style="font-size:13px;font-weight:900;color:var(--text);margin-bottom:10px;">📈 Revenue Trend
-                    — Last 14 Days</div>
-                  <div style="height:190px;"><canvas id="payment-revenue-chart"></canvas></div>
-                </div>
-                <div class="pay-chart">
-                  <div style="font-size:13px;font-weight:900;color:var(--text);margin-bottom:10px;">🥧 Plan
-                    Distribution</div>
-                  <div style="height:190px;"><canvas id="payment-plan-donut"></canvas></div>
-                </div>
-              </div>
-
-              <style>
-#atab-payments .pay-chart{display:none}
-#pay-dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:18px}
-#pay-dash .bx{background:#fff;border:1px solid #e3e9fb;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(79,70,229,.08);min-width:0}
-#pay-dash h4{margin:0 0 14px;font-size:14px;color:#1e2a4a}#pay-dash .w{grid-column:1/-1}
-#pay-dash .k{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-#pay-dash .k div{border-radius:16px;padding:18px;color:#1a1240;font-weight:700;font-size:13px}#pay-dash .k b{display:block;font-size:30px;margin-top:6px}
-#pay-dash .cols{display:flex;align-items:flex-end;gap:10px;height:180px}#pay-dash .cols div{flex:1;text-align:center;font-size:11px;font-weight:700;color:#475578}#pay-dash .cols i{display:block;border-radius:8px 8px 3px 3px}
-#pay-dash .hb{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:12px;font-weight:700;color:#475578}#pay-dash .hb span{width:90px}#pay-dash .hb em{flex:1;background:#eef2ff;border-radius:9px;height:14px;overflow:hidden}#pay-dash .hb i{display:block;height:100%}
-</style>
-<div id="pay-dash"></div>
-<script type="text/plain" id="pay-js">
-var box=document.getElementById('pay-dash'),grid=document.getElementById('payment-stats-grid');
-var C=['#3b82f6','#a855f7','#ec4899','#f97316','#22c55e','#06b6d4'];
-function esc(v){return String(v).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
-function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
-function draw(){
- var R=[];try{var store=typeof _ls!=='undefined'?_ls:localStorage;R=JSON.parse(store.getItem('ae_payment_records')||'[]')}catch(e){}
- function amt(r){return Number(r.amount)||0}
- function sum(a){return a.reduce(function(t,r){return t+amt(r)},0)}
- var now=new Date(),M=[];
- for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),list=R.filter(function(r){var q=new Date(r.ts||r.date);return q.getMonth()==d.getMonth()&&q.getFullYear()==d.getFullYear()});M.push({n:d.toLocaleDateString('en-IN',{month:'short',year:'2-digit'}),v:sum(list),c:list.length})}
- var paid=R.filter(function(r){return amt(r)>0}),total=sum(R);
- function cols(key,fmt){var max=Math.max.apply(null,M.map(function(m){return m[key]}))||1;return '<div class="cols">'+M.map(function(m,i){return '<div>'+fmt(m[key])+'<i style="height:'+Math.max(4,m[key]/max*135)+'px;background:linear-gradient('+C[i]+','+C[i]+'66)"></i>'+m.n+'</div>'}).join('')+'</div>'}
- function group(field){var g={};R.forEach(function(r){var k=r[field]||'unknown';g[k]=g[k]||{c:0,v:0};g[k].c++;g[k].v+=amt(r)});return g}
- function bars(g,key,fmt){var ks=Object.keys(g),max=Math.max.apply(null,ks.map(function(k){return g[k][key]}))||1;return ks.map(function(k,i){return '<div class="hb"><span>'+esc(k)+'</span><em><i style="width:'+g[k][key]/max*100+'%;background:'+C[i%6]+'"></i></em>'+fmt(g[k][key])+'</div>'}).join('')||'Records levu'}
- var P=group('plan'),at=0,stops=[],legend='';
- Object.keys(P).forEach(function(k,i){var end=at+P[k].c/R.length*100;stops.push(C[i%6]+' '+at+'% '+end+'%');legend+='<div class="hb"><i style="width:12px;height:12px;background:'+C[i%6]+'"></i>'+esc(k)+' — '+P[k].c+' ('+Math.round(end-at)+'%)</div>';at=end});
- var run=total-M.reduce(function(t,m){return t+m.v},0),line=M.map(function(m){run+=m.v;return run}),top=Math.max.apply(null,line)||1;
- var pts=line.map(function(v,i){return (20+i*112)+','+(150-v/top*130)}).join(' ');
- var kpi=[['Total revenue',money(total),'#bfdbfe,#93c5fd'],['This month',money(M[5].v),'#e9d5ff,#d8b4fe'],['Paid transactions',paid.length,'#bbf7d0,#86efac'],['Average payment',money(paid.length?total/paid.length:0),'#fed7aa,#fdba74']];
- box.innerHTML='<div class="k">'+kpi.map(function(k){return '<div style="background:linear-gradient(135deg,'+k[2]+')">'+k[0]+'<b>'+k[1]+'</b></div>'}).join('')+'</div>'
- +'<div class="bx w"><h4>📊 Monthly revenue — last 6 months</h4>'+cols('v',money)+'</div>'
- +'<div class="bx w"><h4>🚀 Total revenue growth</h4><svg viewBox="0 0 600 170" style="width:100%;max-height:240px"><polygon points="20,150 '+pts+' 580,150" fill="#a855f733"/><polyline points="'+pts+'" fill="none" stroke="#a855f7" stroke-width="3"/>'+line.map(function(v,i){return '<circle cx="'+(20+i*112)+'" cy="'+(150-v/top*130)+'" r="5" fill="#f97316"/><text x="'+(20+i*112)+'" y="166" text-anchor="middle" font-size="11" fill="#66749a">'+M[i].n+'</text>'}).join('')+'</svg></div>'
- +'<div class="bx"><h4>🥧 Plan share</h4><div style="width:150px;height:150px;margin:auto;border-radius:50%;background:conic-gradient('+(stops.join(',')||'#eef2ff 0 100%')+');-webkit-mask:radial-gradient(circle,transparent 45px,#000 46px);mask:radial-gradient(circle,transparent 45px,#000 46px)"></div>'+legend+'</div>'
- +'<div class="bx"><h4>💰 Revenue by plan</h4>'+bars(P,'v',money)+'</div>'
- +'<div class="bx"><h4>✅ Payment status</h4>'+bars(group('status'),'c',String)+'</div>'
- +'<div class="bx"><h4>🧾 Transactions per month</h4>'+cols('c',String)+'</div>';
-}
-draw();new MutationObserver(draw).observe(grid,{childList:true});
-</script>
-<img alt="" hidden src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" onload="this.onload=null;new Function(document.getElementById('pay-js').textContent)()">
-<div style="overflow-x:auto">
-                <table class="exams-manage-table">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Name</th>
-                      <th>Gmail</th>
-                      <th>Plan</th>
-                      <th>Amount</th>
-                      <th>UTR/ID</th>
-                      <th>Date</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody id="payments-table">
-                    <tr>
-                      <td colspan="8" style="text-align:center;color:var(--text3);padding:16px">Payment records లేవు
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="admin-card" style="border-color:rgba(26,115,232,.25)">
+<input class="r" type="radio" name="pyv" id="py1" checked><input class="r" type="radio" name="pyv" id="py2"><input class="r" type="radio" name="pyv" id="py3">
+<div class="nav"><h2>Payments</h2><label for="py1">Overview</label><label for="py2">Transactions</label><label for="py3">Settings</label></div>
+<div class="v v1" id="pay-over"></div>
+<div class="v v2"><div class="bx"><input type="text" id="pay-find" placeholder="Name or Gmail search" aria-label="Search payments" style="width:100%;padding:12px;border-radius:12px"><div id="pay-list"></div></div></div>
+<div class="v v3">
+<div class="admin-card" style="border-color:rgba(26,115,232,.25)">
               <h3 style="color:var(--primary)">💳 Payment System Control</h3>
               <div style="font-size:13px;color:var(--text2);margin-bottom:16px;font-weight:600;line-height:1.7">
                 ఇప్పుడు payment system <strong style="color:var(--amber)">Hidden Mode</strong> లో ఉంది.<br>
@@ -855,8 +778,7 @@ draw();new MutationObserver(draw).observe(grid,{childList:true});
                 ⏸ Payment: Disabled — Users కి pricing కనిపించదు
               </div>
             </div>
-
-            <div class="admin-card">
+<div class="admin-card">
               <h3>💰 Razorpay Configuration</h3>
               <div style="font-size:12.5px;color:var(--text3);margin-bottom:14px;font-weight:600">
                 Test mode లో integrate అయి ఉంది. Live key కి మార్చండి.
@@ -883,8 +805,32 @@ draw();new MutationObserver(draw).observe(grid,{childList:true});
               <button class="add-btn" onclick="savePaymentConfig()">💾 Config Save చేయండి</button>
               <div id="rzp-save-status" style="font-size:12.5px;margin-top:8px;font-weight:600;display:none"></div>
             </div>
-
-            </div>
+</div>
+<div hidden><div id="payment-stats-grid"></div><canvas id="payment-revenue-chart"></canvas><canvas id="payment-plan-donut"></canvas><table><tbody id="payments-table"></tbody></table></div>
+<script type="text/plain" id="pay-js">
+var $=function(i){return document.getElementById(i)},C=['#5b4bff','#e8467c','#0fa88a','#f08a24','#1d9bf0','#b83bd8'];
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function amt(r){return Number(r.amount)||0}
+function when(r){if(r.ts)return new Date(r.ts);var m=String(r.date||'').match(/^(\d+)\/(\d+)\/(\d+)/);return m?new Date(+m[3],m[2]-1,+m[1]):new Date(r.date)}
+function records(){try{var st=typeof _ls!=='undefined'?_ls:localStorage;return JSON.parse(st.getItem('ae_payment_records')||'[]').sort(function(a,b){return (when(b)-when(a))||0})}catch(e){return []}}
+function rows(a){return a.map(function(r,i){var n=r.name||r.gmail||'?',c=C[i%6];return '<div class="tx"><span class="av" style="background:'+c+'1f;color:'+c+'">'+esc(n.charAt(0).toUpperCase())+'</span><div><b>'+esc(n)+'</b><small>'+esc(r.gmail)+' · '+esc(r.plan)+' · '+(isNaN(when(r))?'':when(r).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))+'</small></div><span style="text-align:right"><b style="font-size:16px">'+money(amt(r))+'</b><small style="display:block;color:#0b8f73">'+esc(r.status)+'</small></span></div>'}).join('')||'<p>Records levu</p>'}
+function list(){var q=$('pay-find').value.toLowerCase();$('pay-list').innerHTML=rows(records().filter(function(r){return (r.name+' '+r.gmail).toLowerCase().indexOf(q)>-1}))}
+function draw(){
+ var R=records(),total=0,users={},plans={},now=new Date(),M=[];R.forEach(function(r){total+=amt(r);users[r.gmail]=1;var k=r.plan||'other';plans[k]=plans[k]||{c:0,v:0};plans[k].c++;plans[k].v+=amt(r)});
+ for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),v=0;R.forEach(function(r){var q=when(r);if(q.getMonth()==d.getMonth()&&q.getFullYear()==d.getFullYear())v+=amt(r)});M.push({n:d.toLocaleDateString('en-IN',{month:'short'}),v:v})}
+ var max=Math.max.apply(null,M.map(function(m){return m.v}))||1,at=0,stops=[],leg='';
+ Object.keys(plans).forEach(function(k,i){var end=at+plans[k].c/R.length*100;stops.push(C[i%6]+' '+at+'% '+end+'%');at=end;leg+='<div class="tx"><span style="width:12px;height:12px;border-radius:4px;background:'+C[i%6]+'"></span><div><b>'+esc(k)+'</b><small>'+plans[k].c+' payments</small></div><b>'+money(plans[k].v)+'</b></div>'});
+ $('pay-over').innerHTML='<div class="hero">Total revenue<b>'+money(total)+'</b><div class="chips"><span>This month '+money(M[5].v)+'</span><span>'+Object.keys(users).length+' paying users</span><span>'+R.length+' payments</span></div></div>'
+ +'<div class="g"><div class="bx"><h4>Monthly revenue</h4><div class="cols">'+M.map(function(m,i){return '<div>'+(m.v?money(m.v):'–')+'<i style="height:'+Math.max(5,m.v/max*135)+'px;background:'+(m.v?'linear-gradient(#5b4bff,#e8467c)':'#e8eaf3')+'"></i>'+m.n+'</div>'}).join('')+'</div></div>'
+ +'<div class="bx"><h4>Plans</h4><div style="width:140px;height:140px;border-radius:50%;margin:auto;background:conic-gradient('+(stops.join(',')||'#e8eaf3 0 100%')+');display:grid;place-items:center"><div style="width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:24px;font-weight:900">'+R.length+'</div></div>'+leg+'</div></div>'
+ +'<div class="bx"><h4>Recent payments</h4>'+rows(R.slice(0,4))+'</div>';
+ list();
+}
+draw();$('pay-find').oninput=list;new MutationObserver(draw).observe($('payment-stats-grid'),{childList:true});
+</script>
+<img alt="" hidden src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" onload="this.onload=null;new Function(document.getElementById('pay-js').textContent)()">
+</div>
 
 
           <!-- ── TAB: CONTESTS ── -->
